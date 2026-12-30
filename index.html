@@ -22,7 +22,7 @@ progress { width: 100%; height: 16px; margin-top: 16px; }
 </style>
 </head>
 <body data-api="https://script.google.com/macros/s/AKfycbx6qT-FS84uxrhh_VBKBmqyxCtqFgIRRxoy2vKXZx9Ys9CKhaI8Ixfleg0HF4Ud-lx2/exec">
-<h1>ファイルの受け渡し（試作）</h1>
+<h1>ファイルの受け渡し（社内最終確認版）</h1>
 
 <section id="stepCode">
   <p>ご本人の確認のため、ご案内したメールアドレスへ6桁の確認コードを送ります。</p>
@@ -38,6 +38,7 @@ progress { width: 100%; height: 16px; margin-top: 16px; }
   <p>ファイル：<b id="fileName"></b>（<span id="fileSize"></span>）</p>
   <p class="note" id="wifi" hidden>容量が大きいため、Wi-Fiでの利用をおすすめします。</p>
   <button id="get">ファイルを受け取る</button>
+  <a id="save" class="button" hidden>保存する</a>
   <a id="link" class="button" target="_blank" rel="noopener noreferrer" hidden>ダウンロード画面を開く</a>
   <p class="note" id="linkNote" hidden></p>
 </section>
@@ -192,14 +193,14 @@ $('get').onclick = onAction($('get'), async () => {
   const raw = atob(f.base64);
   const bytes = new Uint8Array(raw.length);
   for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
-  const a = document.createElement('a');
+  // 自動の保存を止めるスマホがあるため、押して保存できるボタンも残す
+  const a = $('save');
+  if (a.href) URL.revokeObjectURL(a.href);
   a.href = URL.createObjectURL(new Blob([bytes], { type: f.mimeType }));
   a.download = f.name;
-  document.body.appendChild(a);
+  a.hidden = false;
   a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-  say('受け取りました（' + mb(bytes.length) + '、' + seconds(from) + '）');
+  say('受け取りました（' + mb(bytes.length) + '、' + seconds(from) + '）。保存されていないときは「保存する」を押してください');
 });
 
 // サーバーが理由を付けて断ったものは、やり直しても通らない
